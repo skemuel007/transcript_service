@@ -1,13 +1,13 @@
 from fastapi import FastAPI
+from app.api.endpoints import transcription
 
-app = FastAPI()
+app = FastAPI(
+    title="Audio Transcription Service",
+    description="An API to transcribe audio files using LangChain and LangGraph.",
+    version="1.0.0",
+)
+app.include_router(transcription.router)
 
-
-@app.get("/")
-async def root():
-    return {"message": "Hello World"}
-
-
-@app.get("/hello/{name}")
-async def say_hello(name: str):
-    return {"message": f"Hello {name}"}
+@app.get("/", tags=["Health Check"])
+def read_root():
+    return {"status": "ok"}
