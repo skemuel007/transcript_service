@@ -9,3 +9,4 @@ openai
 langchain-openai
 python-dotenv
 aiofiles
+orjson

@@ -34,18 +34,19 @@ class TranscriptionService:
         self.transcriber = transcriber
         self.background_tasks = background_tasks
 
-    async def start_transcription(self, file_content: bytes, file_name: str) -> TranscriptionJob:
+    async def start_transcription(self, file_content: bytes, filename: str) -> TranscriptionJob:
         # 1. Create a new job
-        job = TranscriptionJob(original_file_name=file_name)
+        job = TranscriptionJob(original_filename=filename)
         self.repository.save(job)
 
         # 2. Save the audio file to storage
-        file_path = await self.storage.save(file_content, f"{job.id}_{file_name}")
+        file_path = await self.storage.save(file_content, f"{job.id}_{filename}")
         job.file_path = file_path
         self.repository.save(job)
 
         # 3. Add the transcription process to run in the background
         self.background_tasks.add_task(self._process_transcription, job.id, file_path)
+        return job
 
     def get_job(self, job_id: str) -> TranscriptionJob | None:
         return self.repository.get_by_id(job_id)

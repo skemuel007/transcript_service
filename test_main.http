@@ -1,11 +1,56 @@
-# Test your FastAPI endpoints
+### A collection of requests to test the Transcription Service API.
 
-GET http://127.0.0.1:8000/
-Accept: application/json
+# ------------------------------------------------------------------------------
+# Define variables. The @host variable will be used in all subsequent requests.
+# ------------------------------------------------------------------------------
+@host = http://127.0.0.1:8000
+@job_id = ""
+
 
 ###
-
-GET http://127.0.0.1:8000/hello/User
-Accept: application/json
+# 1. Health Check
+#
+# A simple request to ensure the API server is running.
+# Expected Response: 200 OK with {"status": "ok"}
+GET {{host}}/
 
 ###
+# 2. Create a new Transcription Job
+#
+# This sends a multipart/form-data request with an audio file.
+# IMPORTANT: Replace `path/to/your/audio.mp3` with the actual path to an audio file on your machine.
+#
+# The script below captures the `id` from the response and saves it
+# to the `job_id` variable for the next request.
+#
+# @name createJob
+POST {{host}}/transcribe/
+Accept: application/json
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="sample.mp3"
+Content-Type: audio/mpeg
+
+# Make sure you have a real audio file at this path.
+# For example, if 'sample.mp3' is in the same directory as this file:
+< ./sample.mp3
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+
+> {%
+    client.global.set("job_id", response.body.id);
+%}
+
+###
+# 3. Get Job Status and Result
+#
+# This request uses the `job_id` captured from the "Create Job" request above.
+# Run this a few seconds after the previous request.
+#
+# Initially, the status might be PENDING or PROCESSING.
+# After a short wait, it should become COMPLETED, and the `result` field will be populated.
+#
+GET {{host}}/transcribe/{{job_id}}
+Accept: application/json

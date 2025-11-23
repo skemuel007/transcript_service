@@ -41,7 +41,7 @@ _Response_
 ```json
 {
   "id": "f3210c5d-7b8c-49e6-85d0-0a4b0d5ab69c",
-  "original_file_name": "audio.wav",
+  "original_filename": "audio.wav",
   "status": "PENDING",
   "file_path": null,
   "result": null,

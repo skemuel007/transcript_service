@@ -1,8 +1,11 @@
 from fastapi import FastAPI
+from fastapi.responses import ORJSONResponse
+
 from app.api.endpoints import transcription
 
 app = FastAPI(
     title="Audio Transcription Service",
+    default_response_class=ORJSONResponse,
     description="""
 A clean architecture API to transcribe audio files using AI. 🚀
 
@@ -20,7 +23,7 @@ A clean architecture API to transcribe audio files using AI. 🚀
     license_info={
         "name": "Apache 2.0",
         "url": "https://www.apache.org/licenses/LICENSE-2.0.html",
-    },
+    }
 )
 app.include_router(transcription.router)
 
