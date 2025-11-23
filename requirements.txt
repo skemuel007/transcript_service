@@ -8,3 +8,4 @@ langgraph
 openai
 langchain-openai
 python-dotenv
+aiofiles
